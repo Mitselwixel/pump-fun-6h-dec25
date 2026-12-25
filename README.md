@@ -4,23 +4,29 @@ A deterministic Python bot for the make.fun `pumpfun-replay/v2` harness.
 
 ## Strategy
 
-Fresh pump.fun coins mostly die quietly, so the bot only spends when a
-young coin shows broad, one-sided buying into a curve that already holds
-real SOL:
+Fresh pump.fun coins either move in their first seconds or bleed out, so
+the bot scalps the launch window only:
 
-- **Entry filters** — coin age 12–5200 slots, real quote reserves between
-  14 and 420 SOL, at least 9 SOL of buys in the last ~175 slots, buy/sell
-  SOL ratio at least 2.6, at least 7 distinct buyers, no single buyer
-  above 45% of the flow, price not already up 4.2x from first print and
-  still within 18% of its peak, creator not dumping.
-- **Sizing** — conviction score (flow, breadth, depth, ratio) sets a
-  0.38–0.72 SOL target per coin; buys ladder batch by batch because the
-  harness caps one batch at 1% of real reserves. At most 5 open
-  positions (harness cap), 0.25 SOL cash reserve kept back.
-- **Exits** — take-profit +46%, stop-loss −18.5%, trailing stop armed at
-  +24% and firing 14% below the peak, flow-reversal exit when sell SOL
-  overwhelms buy SOL, and a ~28-minute time stop for positions that go
-  nowhere. One shot per coin: no re-entry after an exit.
+- **Entry filters** — coin age 1–4 slots, creator's own buy between 1
+  and 2 SOL (enough skin in the game, not a dump setup), 3–6 other
+  distinct buyers already in, real quote reserves 0.5–28 SOL, sell SOL
+  at most 25% of buy SOL so far, price not already up 2.6x from the
+  create print, and the creator has not sold.
+- **Sizing** — 0.80 SOL total target per coin, laddered batch by batch
+  (the harness caps one batch's buys at 1% of real reserves). Adds only
+  happen into strength (position worth 1.03–1.35x its cost), at most
+  five adds, spaced at least two slots apart. No averaging down and no
+  re-entry after an exit.
+- **Exits** — take-profit +22%, stop-loss −14%, trailing stop armed at
+  +12% and firing 8% below the peak ratio, immediate exit if the
+  creator sells, staleness exit after 10 slots without a trade, and a
+  hard maximum hold of 10 slots: in this market the dump usually
+  arrives before a longer hold pays.
+
+Parameters were tuned on the kit's published dev window with
+`grade-local` (dev net PnL about +0.14 SOL, guardrails met), favouring
+plateaus over single-point optima: the launch filters and the short
+maximum hold mattered far more than the exact take-profit level.
 
 ## Layout
 
